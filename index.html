@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<!-- saved from url=(0142)file:///C:/Users/admin/Downloads/%EC%BC%80%EB%AF%B8%EB%A0%8C%EC%A6%88_%EC%B2%AD%EA%B5%AC%EB%AC%B8%EC%9E%90_%EC%83%9D%EC%84%B1%EA%B8%B0_v6.html -->
+<!-- saved from url=(0142)file:///C:/Users/admin/Downloads/%EC%BC%80%EB%AF%B8%EB%A0%8C%EC%A6%88_%EC%B2%AD%EA%B5%AC%EB%AC%B8%EC%9E%90_%EC%83%9D%EC%84%B1%EA%B8%B0_v7.html -->
 <html lang="ko"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -203,9 +203,9 @@ input[type="file"]{display:none}
     </div>
 
     <div class="how-to" id="howTo" style="display:none">
-      <span class="step-num">1</span> <strong>문자 보내기</strong> 클릭 → 내용 복사 + 구글 메시지 열림<br>
-      <span class="step-num">2</span> 구글 메시지에서 <strong>번호 검색 → Ctrl+V → 사진 첨부 → 전송</strong><br>
-      <span class="step-num">3</span> 돌아와서 <strong>✅ 완료</strong> → 다음 거래처!
+      <span class="step-num">1</span> 거래처 카드에서 <strong>📋 복사하고 완료</strong> 클릭 → 문자 내용 복사 + 자동 완료 처리<br>
+      <span class="step-num">2</span> 문자 앱(구글 메시지 등)에서 해당 사장님 검색 → <strong>Ctrl+V 붙여넣기</strong> → 사진 첨부 → 전송<br>
+      <span class="step-num">3</span> 돌아와서 다음 거래처 진행!
     </div>
 
     <div class="settings-bar" id="settingsBar" style="display:none">
@@ -543,7 +543,7 @@ function renderCards(msgs,idxs){
           <span class="phone-info">${m.phone||'번호 없음'}${m.note?' · '+m.note.substring(0,25):''}</span>
         </div>
         <div class="footer-btns" id="btns-${oi}">
-          ${done?`<button class="card-btn undo-btn" onclick="undo(${oi})">↩ 되돌리기</button>`:`<button class="card-btn send-btn" onclick="send(${oi})">💬 문자 보내기</button><button class="card-btn done-btn" onclick="markDone(${oi})">✅ 완료</button>`}
+          ${done?`<button class="card-btn undo-btn" onclick="undo(${oi})">↩ 되돌리기</button>`:`<button class="card-btn send-btn" onclick="send(${oi})">📋 복사하고 완료</button>`}
         </div>
       </div>
     </div>`}).join('')+'</div>';
@@ -553,13 +553,13 @@ function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g
 
 function send(i){
   const msg=genMsg(allMsg[i]);
-  navigator.clipboard.writeText(msg).then(()=>{
-    toast(`📋 "${allMsg[i].shopName}" 복사됨 → Ctrl+V`);
-    window.open('https://messages.google.com/web/conversations/new','_blank');
-  }).catch(()=>{
+  const afterCopy=()=>{
+    toast(`📋 "${allMsg[i].shopName}" 복사 완료! 문자앱에 붙여넣기 하세요`);
+    markDone(i);
+  };
+  navigator.clipboard.writeText(msg).then(afterCopy).catch(()=>{
     const ta=document.createElement('textarea');ta.value=msg;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
-    toast(`📋 "${allMsg[i].shopName}" 복사됨 → Ctrl+V`);
-    window.open('https://messages.google.com/web/conversations/new','_blank');
+    afterCopy();
   });
 }
 
@@ -573,7 +573,7 @@ function markDone(i){
 function undo(i){
   doneSet.delete(i);saveDone();
   const card=document.getElementById(`card-${i}`);
-  if(card){card.classList.remove('done');card.querySelector('.done-badge').style.display='none';card.querySelector('.shop-name').style.cssText='';document.getElementById(`btns-${i}`).innerHTML=`<button class="card-btn send-btn" onclick="send(${i})">💬 문자 보내기</button><button class="card-btn done-btn" onclick="markDone(${i})">✅ 완료</button>`}
+  if(card){card.classList.remove('done');card.querySelector('.done-badge').style.display='none';card.querySelector('.shop-name').style.cssText='';document.getElementById(`btns-${i}`).innerHTML=`<button class="card-btn send-btn" onclick="send(${i})">📋 복사하고 완료</button>`}
   updateProgress();
 }
 
