@@ -1,0 +1,618 @@
+
+<!DOCTYPE html>
+<!-- saved from url=(0142)file:///C:/Users/admin/Downloads/%EC%BC%80%EB%AF%B8%EB%A0%8C%EC%A6%88_%EC%B2%AD%EA%B5%AC%EB%AC%B8%EC%9E%90_%EC%83%9D%EC%84%B1%EA%B8%B0_v6.html -->
+<html lang="ko"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>케미렌즈 청구 문자 생성기</title>
+<script src="./케미렌즈 청구 문자 생성기_files/xlsx.full.min.js.다운로드"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0f1117;--surface:#1a1d27;--surface2:#232735;--border:#2e3348;
+  --text:#e8eaf0;--text-dim:#8b90a5;
+  --accent:#4f8cff;--accent-glow:rgba(79,140,255,.15);
+  --green:#34d399;--green-dim:rgba(52,211,153,.12);
+  --orange:#fb923c;--red:#f87171;--purple:#a78bfa;
+  --done-bg:#111318;--done-border:#1e2230;
+}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6}
+.container{max-width:1200px;margin:0 auto;padding:2rem 1.5rem}
+header{text-align:center;margin-bottom:2.5rem;position:relative}
+header::after{content:'';position:absolute;bottom:-1rem;left:50%;transform:translateX(-50%);width:60px;height:3px;background:var(--accent);border-radius:2px}
+h1{font-size:1.6rem;font-weight:700;letter-spacing:-.02em;margin-bottom:.4rem}
+h1 span{color:var(--accent)}
+.subtitle{color:var(--text-dim);font-size:.85rem;font-weight:300}
+
+/* ── Type Selection ── */
+.type-selection{display:flex;gap:1.5rem;justify-content:center;margin-bottom:2rem}
+.type-card{
+  background:var(--surface);border:2px solid var(--border);border-radius:16px;
+  padding:2rem 2.5rem;text-align:center;cursor:pointer;transition:all .3s;
+  flex:1;max-width:320px;position:relative;overflow:hidden;
+}
+.type-card::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at center,var(--accent-glow) 0%,transparent 70%);
+  opacity:0;transition:opacity .3s;
+}
+.type-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.type-card:hover::before{opacity:1}
+.type-card.selected{border-color:var(--accent);background:rgba(79,140,255,.05)}
+.type-card.selected::before{opacity:1}
+.type-card.cms-card.selected{border-color:var(--green);background:rgba(52,211,153,.05)}
+.type-card.cms-card.selected::before{background:radial-gradient(circle at center,var(--green-dim) 0%,transparent 70%);opacity:1}
+.type-card.bank-card.selected{border-color:var(--purple);background:rgba(167,139,250,.05)}
+.type-card.bank-card.selected::before{background:radial-gradient(circle at center,rgba(167,139,250,.12) 0%,transparent 70%);opacity:1}
+.type-icon{font-size:2.8rem;margin-bottom:.8rem;position:relative}
+.type-title{font-size:1.1rem;font-weight:700;margin-bottom:.3rem;position:relative}
+.type-desc{font-size:.78rem;color:var(--text-dim);position:relative;line-height:1.5}
+.type-check{
+  position:absolute;top:12px;right:12px;width:24px;height:24px;
+  border-radius:50%;background:var(--accent);display:none;
+  align-items:center;justify-content:center;font-size:.75rem;color:#fff;font-weight:700;
+}
+.type-card.selected .type-check{display:flex}
+.type-card.cms-card.selected .type-check{background:var(--green)}
+.type-card.bank-card.selected .type-check{background:var(--purple)}
+
+/* ── Drop Zone ── */
+.drop-zone{
+  border:2px dashed var(--border);border-radius:16px;padding:3rem 2rem;
+  text-align:center;cursor:pointer;transition:all .3s;background:var(--surface);
+  margin-bottom:1.5rem;position:relative;overflow:hidden;
+}
+.drop-zone::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at center,var(--accent-glow) 0%,transparent 70%);opacity:0;transition:opacity .3s}
+.drop-zone:hover,.drop-zone.dragover{border-color:var(--accent)}
+.drop-zone:hover::before,.drop-zone.dragover::before{opacity:1}
+.drop-icon{font-size:2.5rem;margin-bottom:.8rem}
+.drop-text{font-size:.95rem;color:var(--text-dim);position:relative}
+.drop-text strong{color:var(--text);font-weight:500}
+.drop-hint{font-size:.75rem;color:var(--accent);margin-top:.5rem;position:relative}
+input[type="file"]{display:none}
+
+.settings-bar{display:flex;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;align-items:center}
+.setting-group{display:flex;align-items:center;gap:.5rem;background:var(--surface);padding:.5rem 1rem;border-radius:10px;border:1px solid var(--border)}
+.setting-group label{font-size:.8rem;color:var(--text-dim);white-space:nowrap}
+.setting-group select{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:.35rem .6rem;border-radius:6px;font-size:.85rem;font-family:inherit}
+.setting-group select:focus{outline:none;border-color:var(--accent)}
+
+.how-to{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem 1.2rem;margin-bottom:1.5rem;font-size:.82rem;color:var(--text-dim);line-height:1.8}
+.how-to strong{color:var(--text)}
+.step-num{display:inline-block;background:var(--accent);color:#fff;width:20px;height:20px;border-radius:50%;text-align:center;line-height:20px;font-size:.7rem;font-weight:700;margin-right:.3rem}
+
+.progress-wrap{margin-bottom:1.5rem;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem 1.2rem}
+.progress-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem}
+.progress-label{font-size:.82rem;font-weight:500}
+.progress-count{font-size:.82rem;color:var(--green);font-weight:700}
+.progress-bar{height:8px;background:var(--surface2);border-radius:4px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:4px;transition:width .4s;width:0%}
+
+.stats{display:flex;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem 1.2rem;flex:1;min-width:100px}
+.stat-label{font-size:.72rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.3rem}
+.stat-value{font-size:1.4rem;font-weight:700}
+.stat-value.blue{color:var(--accent)}.stat-value.green{color:var(--green)}.stat-value.orange{color:var(--orange)}.stat-value.purple{color:var(--purple)}
+
+.filter-row{display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap}
+.filter-chip{padding:.35rem .9rem;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--text-dim);font-size:.78rem;cursor:pointer;transition:all .2s;font-family:inherit}
+.filter-chip:hover,.filter-chip.active{border-color:var(--accent);color:var(--accent);background:var(--accent-glow)}
+
+.actions{display:flex;gap:.8rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.btn{padding:.6rem 1.2rem;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:inherit;font-size:.85rem;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:.4rem}
+.btn:hover{background:var(--surface2);border-color:var(--accent)}
+.btn-danger{border-color:var(--red);color:var(--red)}
+.btn-danger:hover{background:rgba(248,113,113,.1)}
+.btn-reset-type{border-color:var(--orange);color:var(--orange)}
+.btn-reset-type:hover{background:rgba(251,146,60,.1)}
+
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:1rem}
+.msg-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:all .3s;animation:fadeUp .3s ease forwards;opacity:0;position:relative}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.msg-card:hover{border-color:var(--accent);box-shadow:0 4px 24px rgba(79,140,255,.08)}
+.msg-card.done{background:var(--done-bg);border-color:var(--done-border);opacity:.5;transform:scale(.98)}
+.msg-card.done:hover{opacity:.7;border-color:var(--green);box-shadow:none}
+.msg-card.done .msg-card-header{background:var(--done-bg)}
+.msg-card.done .shop-name{text-decoration:line-through;color:var(--text-dim)}
+.done-badge{display:none;position:absolute;top:12px;right:12px;background:var(--green);color:#000;font-size:.7rem;font-weight:700;padding:.2rem .6rem;border-radius:20px;z-index:2}
+.msg-card.done .done-badge{display:block}
+.msg-card-header{display:flex;justify-content:space-between;align-items:center;padding:.8rem 1rem;background:var(--surface2);border-bottom:1px solid var(--border)}
+.shop-name{font-weight:600;font-size:.9rem}
+.shop-tags{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+.tag{font-size:.68rem;padding:.15rem .5rem;border-radius:20px;font-weight:500}
+.tag-card{background:rgba(79,140,255,.15);color:var(--accent)}
+.tag-cms{background:rgba(52,211,153,.15);color:var(--green)}
+.tag-rate{background:rgba(251,146,60,.15);color:var(--orange)}
+.tag-bank{background:rgba(167,139,250,.15);color:var(--purple)}
+.tag-installment{background:rgba(248,113,113,.15);color:var(--red)}
+.msg-card-body{padding:1rem}
+.msg-preview{font-size:.8rem;line-height:1.7;color:var(--text-dim);white-space:pre-wrap;max-height:220px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.msg-card-footer{display:flex;justify-content:space-between;align-items:center;padding:.6rem 1rem;border-top:1px solid var(--border);gap:.5rem}
+.footer-left{display:flex;flex-direction:column;gap:.15rem}
+.amount-info{font-size:.78rem;color:var(--text-dim)}
+.amount-info strong{color:var(--green);font-weight:600}
+.phone-info{font-size:.7rem;color:var(--text-dim)}
+.footer-btns{display:flex;gap:.4rem;align-items:center}
+.card-btn{background:transparent;border:1px solid var(--border);color:var(--text-dim);padding:.35rem .7rem;border-radius:8px;font-size:.76rem;cursor:pointer;font-family:inherit;transition:all .2s;white-space:nowrap}
+.card-btn:hover{background:var(--surface2);border-color:var(--accent);color:var(--text)}
+.card-btn.send-btn{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:500}
+.card-btn.send-btn:hover{background:#3d7aee}
+.card-btn.done-btn{border-color:var(--green);color:var(--green)}
+.card-btn.done-btn:hover{background:var(--green-dim)}
+.card-btn.undo-btn{border-color:var(--orange);color:var(--orange)}
+.card-btn.undo-btn:hover{background:rgba(251,146,60,.1)}
+.no-data{text-align:center;padding:4rem 2rem;color:var(--text-dim)}
+.no-data-icon{font-size:3rem;margin-bottom:1rem;opacity:.5}
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(100px);background:var(--green);color:#000;padding:.8rem 1.5rem;border-radius:12px;font-size:.85rem;font-weight:500;transition:transform .3s;z-index:100}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+.hidden{display:none!important}
+.current-mode{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.5rem 1rem;margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between;font-size:.85rem}
+.mode-label{display:flex;align-items:center;gap:.5rem}
+.mode-badge{padding:.2rem .7rem;border-radius:20px;font-size:.75rem;font-weight:600}
+.mode-badge.cms{background:rgba(52,211,153,.15);color:var(--green)}
+.mode-badge.bank{background:rgba(167,139,250,.15);color:var(--purple)}
+.change-mode-btn{background:transparent;border:1px solid var(--border);color:var(--text-dim);padding:.3rem .8rem;border-radius:8px;font-size:.75rem;cursor:pointer;font-family:inherit;transition:all .2s}
+.change-mode-btn:hover{border-color:var(--orange);color:var(--orange)}
+
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+@media(max-width:640px){.cards-grid{grid-template-columns:1fr}.settings-bar{flex-direction:column}.setting-group{width:100%}h1{font-size:1.3rem}.type-selection{flex-direction:column;align-items:center}.type-card{max-width:100%}}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>📋 <span>케미렌즈</span> 청구 문자 생성기</h1>
+    <p class="subtitle">결제 유형 선택 → 엑셀 업로드 → 문자 자동 생성</p>
+  </header>
+
+  <!-- Step 1: Type Selection -->
+  <div id="step1">
+    <div class="type-selection">
+      <div class="type-card cms-card" onclick="selectType(&#39;cms&#39;)">
+        <div class="type-check" id="checkCms">✓</div>
+        <div class="type-icon">💳</div>
+        <div class="type-title">CMS / 카드 자동결제</div>
+        <div class="type-desc">카드·CMS 결제정보, 약정일, 분납 포함<br>출금일 안내 + 일시불/할부 확인 양식</div>
+      </div>
+      <div class="type-card bank-card" onclick="selectType(&#39;bank&#39;)">
+        <div class="type-check" id="checkBank">✓</div>
+        <div class="type-icon">🏦</div>
+        <div class="type-title">계좌이체</div>
+        <div class="type-desc">계좌번호 안내 양식<br>536-910015-64704 (하나)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 2: Upload + Work -->
+  <div id="step2" class="hidden">
+    <div class="current-mode" id="currentMode">
+      <div class="mode-label">
+        <span>현재 모드:</span>
+        <span class="mode-badge" id="modeBadge"></span>
+      </div>
+      <button class="change-mode-btn" onclick="resetToStep1()">🔄 유형 변경</button>
+    </div>
+
+    <div class="drop-zone" id="dropZone">
+      <div class="drop-icon">📂</div>
+      <div class="drop-text"><strong>엑셀 파일(.xlsx)을 여기에 드래그</strong>하거나 클릭하세요</div>
+      <div class="drop-hint" id="dropHint"></div>
+      <input type="file" id="fileInput" accept=".xlsx,.xls">
+    </div>
+
+    <div class="how-to" id="howTo" style="display:none">
+      <span class="step-num">1</span> <strong>문자 보내기</strong> 클릭 → 내용 복사 + 구글 메시지 열림<br>
+      <span class="step-num">2</span> 구글 메시지에서 <strong>번호 검색 → Ctrl+V → 사진 첨부 → 전송</strong><br>
+      <span class="step-num">3</span> 돌아와서 <strong>✅ 완료</strong> → 다음 거래처!
+    </div>
+
+    <div class="settings-bar" id="settingsBar" style="display:none">
+      <div class="setting-group" id="sheetGroup"><label>📅 시트</label><select id="sheetSelect"></select></div>
+      <div class="setting-group">
+        <label>📊 매출월</label>
+        <select id="salesMonth">
+          <option value="01">01월</option><option value="02">02월</option><option value="03" selected="">03월</option><option value="04">04월</option><option value="05">05월</option><option value="06">06월</option><option value="07">07월</option><option value="08">08월</option><option value="09">09월</option><option value="10">10월</option><option value="11">11월</option><option value="12">12월</option>
+        </select>
+      </div>
+      <div class="setting-group" id="billingGroup">
+        <label>📆 출금월</label>
+        <span id="billingMonthDisplay" style="color:var(--green);font-weight:600;font-size:.85rem;">04월 (자동)</span>
+      </div>
+    </div>
+
+    <div class="progress-wrap" id="progressWrap" style="display:none">
+      <div class="progress-header">
+        <span class="progress-label">📨 전송 진행률</span>
+        <span class="progress-count" id="progressText">0 / 0</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div class="stats" id="statsBar" style="display:none">
+      <div class="stat-card"><div class="stat-label">대상</div><div class="stat-value blue" id="statActive">0</div></div>
+      <div class="stat-card"><div class="stat-label">완료</div><div class="stat-value green" id="statDone">0</div></div>
+      <div class="stat-card"><div class="stat-label">제외(매출없음)</div><div class="stat-value orange" id="statSkipped">0</div></div>
+    </div>
+
+    <div class="filter-row" id="filterRow" style="display:none">
+      <button class="filter-chip active" data-filter="all">전체</button>
+      <button class="filter-chip" data-filter="pending">⏳ 미전송</button>
+      <button class="filter-chip" data-filter="done">✅ 완료</button>
+      <button class="filter-chip" data-filter="installment" id="filterInstallment">📆 분납</button>
+    </div>
+
+    <div class="actions" id="actionsBar" style="display:none">
+      <button class="btn" onclick="copyAll()">📋 전체 문자 복사</button>
+      <button class="btn" onclick="downloadCSV()">⬇️ CSV 다운로드</button>
+      <button class="btn btn-danger" onclick="resetDone()">🔄 완료 초기화</button>
+    </div>
+
+    <div id="cardsContainer"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+let currentType=null,workbook=null,allMsg=[],doneSet=new Set();
+
+// ── Step 1: Type selection ──
+function selectType(type){
+  currentType=type;
+  document.querySelectorAll('.type-card').forEach(c=>c.classList.remove('selected'));
+  document.querySelector(type==='cms'?'.cms-card':'.bank-card').classList.add('selected');
+
+  setTimeout(()=>{
+    document.getElementById('step1').classList.add('hidden');
+    document.getElementById('step2').classList.remove('hidden');
+
+    const badge=document.getElementById('modeBadge');
+    if(type==='cms'){
+      badge.textContent='💳 CMS / 카드 자동결제';badge.className='mode-badge cms';
+      document.getElementById('dropHint').textContent='※ CMS 양식 엑셀을 업로드하세요 (약정일, 결제수단, 분납 포함)';
+      document.getElementById('billingGroup').style.display='flex';
+      document.getElementById('filterInstallment').style.display='';
+    } else {
+      badge.textContent='🏦 계좌이체';badge.className='mode-badge bank';
+      document.getElementById('dropHint').textContent='※ 계좌이체 양식 엑셀을 업로드하세요 (심플 양식)';
+      document.getElementById('billingGroup').style.display='none';
+      document.getElementById('filterInstallment').style.display='none';
+    }
+  },200);
+}
+
+function resetToStep1(){
+  document.getElementById('step1').classList.remove('hidden');
+  document.getElementById('step2').classList.add('hidden');
+  document.querySelectorAll('.type-card').forEach(c=>c.classList.remove('selected'));
+  // 리셋
+  workbook=null;allMsg=[];doneSet=new Set();
+  document.getElementById('dropZone').innerHTML='<div class="drop-icon">📂</div><div class="drop-text"><strong>엑셀 파일(.xlsx)을 여기에 드래그</strong>하거나 클릭하세요</div><div class="drop-hint" id="dropHint"></div><input type="file" id="fileInput" accept=".xlsx,.xls">';
+  bindDropZone();
+  ['howTo','settingsBar','progressWrap','statsBar','filterRow','actionsBar'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById('cardsContainer').innerHTML='';
+}
+
+// ── Drop Zone ──
+function bindDropZone(){
+  const dz=document.getElementById('dropZone'),fi=document.getElementById('fileInput');
+  dz.addEventListener('click',()=>fi.click());
+  dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('dragover')});
+  dz.addEventListener('dragleave',()=>dz.classList.remove('dragover'));
+  dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('dragover');if(e.dataTransfer.files.length)handleFile(e.dataTransfer.files[0])});
+  fi.addEventListener('change',e=>{if(e.target.files.length)handleFile(e.target.files[0])});
+}
+bindDropZone();
+
+function handleFile(f){
+  if(!f.name.match(/\.xlsx?$/i)){alert('엑셀 파일(.xlsx)만 지원합니다.');return}
+  const r=new FileReader();
+  r.onload=e=>{
+    workbook=XLSX.read(e.target.result,{type:'array'});
+    const dz=document.getElementById('dropZone');
+    dz.innerHTML=`<div class="drop-icon">✅</div><div class="drop-text"><strong>${f.name}</strong> 로드 완료</div>`;
+    setupSheets();
+  };
+  r.readAsArrayBuffer(f);
+}
+
+function setupSheets(){
+  const sel=document.getElementById('sheetSelect');sel.innerHTML='';
+  workbook.SheetNames.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o)});
+  document.getElementById('sheetGroup').style.display=workbook.SheetNames.length>1?'flex':'none';
+  sel.addEventListener('change',()=>{loadDone();process()});
+  document.getElementById('salesMonth').addEventListener('change',()=>{updateBillingMonth();process()});
+  updateBillingMonth();
+  document.getElementById('settingsBar').style.display='flex';
+  document.getElementById('howTo').style.display='block';
+  loadDone();process();
+}
+
+// 매출월 → 출금월 자동 계산 (다음 달)
+function getNextMonth(mm){
+  const n=parseInt(mm);
+  const next=n>=12?1:n+1;
+  return String(next).padStart(2,'0');
+}
+function getBillingMonth(){
+  return getNextMonth(document.getElementById('salesMonth').value);
+}
+function updateBillingMonth(){
+  const bm=getBillingMonth();
+  document.getElementById('billingMonthDisplay').textContent=`${bm}월 (자동)`;
+}
+
+// ── Storage ──
+function sKey(){return`chemi_v5_${currentType}_${document.getElementById('sheetSelect')?.value||''}`}
+function saveDone(){try{localStorage.setItem(sKey(),JSON.stringify([...doneSet]))}catch(e){}}
+function loadDone(){try{const s=localStorage.getItem(sKey());doneSet=s?new Set(JSON.parse(s)):new Set()}catch(e){doneSet=new Set()}}
+
+// ── Process ──
+function process(){
+  const ws=workbook.Sheets[document.getElementById('sheetSelect').value];
+  const data=XLSX.utils.sheet_to_json(ws,{header:1,defval:null});
+  if(data.length<2)return;
+  const hdr=data[0];
+
+  if(currentType==='cms') processCMS(data,hdr);
+  else processBank(data,hdr);
+
+  updateProgress();renderCards(allMsg);setupFilters();
+  ['progressWrap','statsBar','filterRow','actionsBar'].forEach(id=>document.getElementById(id).style.display=id==='progressWrap'?'block':'flex');
+}
+
+function processCMS(data,hdr){
+  const col={};
+  hdr.forEach((h,i)=>{
+    if(!h)return;const s=String(h).replace(/\s+/g,'');
+    if(s.includes('회원명'))col.name=i;
+    if(s.includes('약정일'))col.day=i;
+    if(s.includes('결제수단'))col.method=i;
+    if(s.includes('결제정보'))col.info=i;
+    if(s.includes('전월매출'))col.sales=i;
+    if(s.includes('★최종결제액'))col.final=i;
+    if(s.includes('납부자')||s.includes('휴대전화'))col.phone=i;
+    if(s.includes('비고'))col.note=i;
+  });
+  hdr.forEach((h,i)=>{if(h&&String(h).includes('③')&&String(h).includes('결제'))col.payType=i});
+
+  const bm=getBillingMonth(),sm=document.getElementById('salesMonth').value;
+  allMsg=[];let active=0,skipped=0;
+
+  for(let r=1;r<data.length;r++){
+    const row=data[r];if(!row||!row[col.name])continue;
+    const name=String(row[col.name]).trim();
+    const sales=parseFloat(row[col.sales])||0;
+    const fin=parseFloat(row[col.final])||0;
+    if(fin<=0&&sales<=0){skipped++;continue}
+    active++;
+
+    let dr;if(sales>=4e6)dr=25;else if(sales>=2e6)dr=20;else if(sales>=1e6)dr=15;else if(sales>=5e5)dr=10;else dr=5;
+    const disc=Math.floor(sales*(1-dr/100)/1000)*1000;
+    const payDay=row[col.day]?String(Math.round(parseFloat(row[col.day]))):'';
+    const pm=row[col.method]||'';
+    const pi=row[col.info]?String(row[col.info]):'';
+    const pt=row[col.payType]||'일시불';
+    const phone=row[col.phone]?String(row[col.phone]).trim():'';
+    const note=row[col.note]?String(row[col.note]).trim():'';
+    const wd=payDay?`${bm}월 ${payDay.padStart(2,'0')}일`:'';
+
+    let cn='';if(pi.includes('(')){const m=pi.match(/\(([^)]+)\)$/);if(m)cn=m[1]}
+    let pd='';
+    if(pm==='카드'&&cn)pd=cn;
+    else if(pm==='CMS'&&pi){const m=pi.match(/\(([^)]+)\)$/);pd=m?`CMS(${m[1]})`:'CMS'}
+    else if(pm)pd=pm;
+
+    allMsg.push({
+      shopName:name,sales,discountRate:dr,discounted:disc,
+      paymentDisplay:pd,payMethod:pm,payType:pt,
+      finalAmount:fin,phone,note,
+      isInstallment:pt&&pt!=='일시불',
+      withdrawDate:wd,salesMonth:sm
+    });
+  }
+  document.getElementById('statActive').textContent=active;
+  document.getElementById('statSkipped').textContent=skipped;
+}
+
+function processBank(data,hdr){
+  const col={};
+  hdr.forEach((h,i)=>{
+    if(!h)return;const s=String(h).replace(/\s+/g,'');
+    if(s.includes('회원명'))col.name=i;
+    if(s.includes('전월매출'))col.sales=i;
+    if(s.includes('★최종결제액'))col.final=i;
+    if(s.includes('납부자')||s.includes('휴대전화'))col.phone=i;
+    if(s.includes('비고'))col.note=i;
+    if(s.includes('할인율'))col.dr=i;
+    if(s.includes('할인후'))col.disc=i;
+  });
+
+  const sm=document.getElementById('salesMonth').value;
+  allMsg=[];let active=0,skipped=0;
+
+  for(let r=1;r<data.length;r++){
+    const row=data[r];if(!row||!row[col.name])continue;
+    const name=String(row[col.name]).trim();
+    const sales=parseFloat(row[col.sales])||0;
+    const fin=parseFloat(row[col.final])||0;
+    if(fin<=0&&sales<=0){skipped++;continue}
+    active++;
+
+    let dr;if(sales>=4e6)dr=25;else if(sales>=2e6)dr=20;else if(sales>=1e6)dr=15;else if(sales>=5e5)dr=10;else dr=5;
+    const disc=Math.floor(sales*(1-dr/100)/1000)*1000;
+    const phone=row[col.phone]?String(row[col.phone]).trim():'';
+    const note=row[col.note]?String(row[col.note]).trim():'';
+
+    allMsg.push({
+      shopName:name,sales,discountRate:dr,discounted:disc,
+      paymentDisplay:'',payMethod:'',payType:'일시불',
+      finalAmount:fin,phone,note,
+      isInstallment:false,withdrawDate:'',salesMonth:sm
+    });
+  }
+  document.getElementById('statActive').textContent=active;
+  document.getElementById('statSkipped').textContent=skipped;
+}
+
+// ── Message Generation ──
+function genMsg(m){
+  let msg=`📋 대금 청구 안내
+━━━━━━━━━━━━━━━━━
+안녕하세요,
+케미렌즈 박근민입니다.
+${m.shopName} 사장님, 항상 감사드립니다.
+금월 거래 내역을 안내드립니다.
+
+💰 전월 매출
+ㆍ${m.salesMonth}월 매출 : ${fmt(m.sales)}원
+
+🎁 할인 반영 내역
+ㆍ반영 할인률 : ${m.discountRate}%
+ㆍ할인 후 금액: ${fmt(m.discounted)}원
+━━━━━━━━━━━━━━━━━`;
+
+  if(currentType==='cms'){
+    msg+=`
+💳 결제 카드
+ㆍ ${m.paymentDisplay||'미등록'}
+
+📅 결제 출금일
+ㆍ${m.withdrawDate||'미정'} 출금 예정
+
+━━━━━━━━━━━━━━━━━
+
+✅ 내역 확인 후 이상이 없으시면
+일시불로 진행하겠습니다
+
+할부 희망시, 답변 부탁드립니다`;
+  } else {
+    msg+=`
+💳 계좌번호
+ㆍ 536-910015-64704 (하나) `;
+  }
+  return msg;
+}
+
+function fmt(n){return Math.round(n).toLocaleString('ko-KR')}
+
+function updateProgress(){
+  const tot=allMsg.length,d=allMsg.filter((_,i)=>doneSet.has(i)).length;
+  document.getElementById('statDone').textContent=d;
+  document.getElementById('progressText').textContent=`${d} / ${tot}`;
+  document.getElementById('progressFill').style.width=(tot>0?d/tot*100:0)+'%';
+}
+
+function renderCards(msgs,idxs){
+  const c=document.getElementById('cardsContainer');
+  if(!msgs.length){c.innerHTML='<div class="no-data"><div class="no-data-icon">🔍</div><p>해당 조건에 맞는 데이터가 없습니다</p></div>';return}
+  if(!idxs)idxs=msgs.map(m=>allMsg.indexOf(m));
+
+  const isCms=currentType==='cms';
+
+  c.innerHTML='<div class="cards-grid">'+msgs.map((m,mi)=>{
+    const oi=idxs[mi],done=doneSet.has(oi),msg=genMsg(m);
+
+    let tTag,tCls;
+    if(isCms){
+      tTag=m.paymentDisplay||'자동결제';
+      tCls=m.payMethod==='CMS'?'tag-cms':'tag-card';
+    } else {
+      tTag='🏦 계좌이체';tCls='tag-bank';
+    }
+    const instTag=m.isInstallment?`<span class="tag tag-installment">${m.payType}</span>`:'';
+
+    return`
+    <div class="msg-card ${done?'done':''}" id="card-${oi}" style="animation-delay:${Math.min(mi*.04,.5)}s">
+      <div class="done-badge">✅ 전송 완료</div>
+      <div class="msg-card-header">
+        <span class="shop-name">${m.shopName}</span>
+        <div class="shop-tags">
+          <span class="tag ${tCls}">${tTag}</span>
+          ${instTag}
+          <span class="tag tag-rate">${m.discountRate}%</span>
+        </div>
+      </div>
+      <div class="msg-card-body">
+        <div class="msg-preview">${esc(msg)}</div>
+      </div>
+      <div class="msg-card-footer">
+        <div class="footer-left">
+          <span class="amount-info">최종청구 <strong>${fmt(m.finalAmount)}원</strong></span>
+          <span class="phone-info">${m.phone||'번호 없음'}${m.note?' · '+m.note.substring(0,25):''}</span>
+        </div>
+        <div class="footer-btns" id="btns-${oi}">
+          ${done?`<button class="card-btn undo-btn" onclick="undo(${oi})">↩ 되돌리기</button>`:`<button class="card-btn send-btn" onclick="send(${oi})">💬 문자 보내기</button><button class="card-btn done-btn" onclick="markDone(${oi})">✅ 완료</button>`}
+        </div>
+      </div>
+    </div>`}).join('')+'</div>';
+}
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function send(i){
+  const msg=genMsg(allMsg[i]);
+  navigator.clipboard.writeText(msg).then(()=>{
+    toast(`📋 "${allMsg[i].shopName}" 복사됨 → Ctrl+V`);
+    window.open('https://messages.google.com/web/conversations/new','_blank');
+  }).catch(()=>{
+    const ta=document.createElement('textarea');ta.value=msg;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+    toast(`📋 "${allMsg[i].shopName}" 복사됨 → Ctrl+V`);
+    window.open('https://messages.google.com/web/conversations/new','_blank');
+  });
+}
+
+function markDone(i){
+  doneSet.add(i);saveDone();
+  const card=document.getElementById(`card-${i}`);
+  if(card){card.classList.add('done');card.querySelector('.done-badge').style.display='block';card.querySelector('.shop-name').style.cssText='text-decoration:line-through;color:var(--text-dim)';document.getElementById(`btns-${i}`).innerHTML=`<button class="card-btn undo-btn" onclick="undo(${i})">↩ 되돌리기</button>`}
+  updateProgress();toast(`✅ ${allMsg[i].shopName} 완료!`);
+}
+
+function undo(i){
+  doneSet.delete(i);saveDone();
+  const card=document.getElementById(`card-${i}`);
+  if(card){card.classList.remove('done');card.querySelector('.done-badge').style.display='none';card.querySelector('.shop-name').style.cssText='';document.getElementById(`btns-${i}`).innerHTML=`<button class="card-btn send-btn" onclick="send(${i})">💬 문자 보내기</button><button class="card-btn done-btn" onclick="markDone(${i})">✅ 완료</button>`}
+  updateProgress();
+}
+
+function resetDone(){if(!confirm('완료 상태를 초기화하시겠습니까?'))return;doneSet.clear();saveDone();updateProgress();applyFilter();toast('🔄 초기화 완료')}
+
+let curF='all';
+function setupFilters(){document.querySelectorAll('.filter-chip').forEach(c=>c.addEventListener('click',()=>{document.querySelectorAll('.filter-chip').forEach(x=>x.classList.remove('active'));c.classList.add('active');curF=c.dataset.filter;applyFilter()}))}
+function applyFilter(){
+  let idxs;
+  if(curF==='all')idxs=allMsg.map((_,i)=>i);
+  else if(curF==='pending')idxs=allMsg.map((_,i)=>i).filter(i=>!doneSet.has(i));
+  else if(curF==='done')idxs=allMsg.map((_,i)=>i).filter(i=>doneSet.has(i));
+  else if(curF==='installment')idxs=allMsg.map((_,i)=>i).filter(i=>allMsg[i].isInstallment);
+  else idxs=allMsg.map((_,i)=>i);
+  renderCards(idxs.map(i=>allMsg[i]),idxs);
+}
+
+function copyAll(){
+  const label=currentType==='cms'?'자동결제':'계좌이체';
+  const t=allMsg.map((m,i)=>`=== ${i+1}. ${m.shopName} (${m.phone||'번호없음'}) [${label}] ===\n${genMsg(m)}`).join('\n\n'+'─'.repeat(40)+'\n\n');
+  navigator.clipboard.writeText(t).then(()=>toast('✅ 전체 복사 완료!'));
+}
+
+function downloadCSV(){
+  const B='\uFEFF',label=currentType==='cms'?'자동결제':'계좌이체';
+  const rows=[['상호명','전화번호','매출액','할인율','최종결제액','결제유형',currentType==='cms'?'결제수단':'',currentType==='cms'?'분납':'','전송상태','문자내용'].filter(Boolean)];
+  allMsg.forEach((m,i)=>{
+    const r=[m.shopName,m.phone,m.sales,m.discountRate+'%',m.finalAmount,label];
+    if(currentType==='cms')r.push(m.paymentDisplay||'-',m.isInstallment?m.payType:'일시불');
+    r.push(doneSet.has(i)?'완료':'미전송','"'+genMsg(m).replace(/"/g,'""')+'"');
+    rows.push(r);
+  });
+  const csv=B+rows.map(r=>r.join(',')).join('\n');
+  const b=new Blob([csv],{type:'text/csv;charset=utf-8;'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download=`청구문자_${label}_${new Date().toISOString().slice(0,10)}.csv`;a.click();
+}
+
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2500)}
+</script>
+
+
+</body></html>
